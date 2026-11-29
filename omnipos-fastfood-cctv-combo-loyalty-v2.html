@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OmniPOS v8.6 — FastFood & CCTV Combo Studio + Regular Loyalty & BOGO</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --brand: #2563eb;
+    --brand-dark: #1d4ed8;
+    --accent: #059669;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --soft-blue: #eff6ff;
+    --soft-green: #ecfdf5;
+    --soft-amber: #fffbeb;
+    --soft-purple: #f5f3ff;
+    --purple: #7c3aed;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+  }
+  .brand-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
+  .brand-sub { font-size: 0.78rem; color: #cbd5e1; }
+  .panel-switch {
+    display: flex;
+    gap: 8px;
+    background: rgba(255,255,255,0.08);
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .panel-btn {
+    border: none;
+    background: transparent;
+    color: #e2e8f0;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .panel-btn.active {
+    background: #fff;
+    color: #0f172a;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  }
+  .container {
+    max-width: 1280px;
+    margin: 22px auto;
+    padding: 0 18px 48px;
+  }
+  .sub-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .sub-tab {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sub-tab.active {
+    background: var(--brand);
+    color: #fff;
+    border-color: var(--brand);
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-title { font-size: 1rem; font-weight: 800; }
+  .muted { color: var(--muted); font-size: 0.84rem; }
+  .kpi-val { font-size: 1.5rem; font-weight: 900; margin-top: 4px; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+  .badge-fastfood { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+  .badge-cctv { background: var(--soft-blue); color: var(--brand-dark); border: 1px solid #bfdbfe; }
+  .badge-combo { background: var(--soft-purple); color: var(--purple); border: 1px solid #ddd6fe; }
+  .badge-on { background: var(--soft-green); color: var(--accent); border: 1px solid #a7f3d0; }
+  .badge-off { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+
+  label { display: block; font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    background: #fff;
+    color: var(--ink);
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+  }
+  .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-primary:hover { background: var(--brand-dark); }
+  .btn-success { background: var(--accent); color: #fff; }
+  .btn-warn { background: var(--warn); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-ghost { background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); }
+  .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+  .item-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+  .selectable-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #f8fafc;
+  }
+  .selectable-item label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    cursor: pointer;
+    flex: 1;
+    font-weight: 700;
+  }
+  .selectable-item input[type="checkbox"] { width: 17px; height: 17px; cursor: pointer; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: 0.76rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; background: #f8fafc; }
+
+  .cart-box {
+    background: #f8fafc;
+    border: 1px dashed #94a3b8;
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .summary-line { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 6px; }
+  .summary-total { font-size: 1.08rem; font-weight: 900; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+    z-index: 100;
+    display: none;
+  }
+  .hidden { display: none !important; }
+  .combo-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .combo-pill {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="brand-title">OmniPOS v8.6 — FastFood & CCTV Combo Studio</div>
+    <div class="brand-sub">Owner Custom Combos (2–3+ Items) • Regular Customer Loyalty Discounts & Buy 1 Get 1 Free • Customer & Rider Panels</div>
+  </div>
+  <div class="panel-switch">
+    <button class="panel-btn active" onclick="switchPanel('owner', this)">Owner Panel</button>
+    <button class="panel-btn" onclick="switchPanel('customer', this)">Customer Panel</button>
+    <button class="panel-btn" onclick="switchPanel('rider', this)">Rider Panel</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- ================= OWNER PANEL ================= -->
+  <section id="panel-owner">
+    <div class="sub-tabs">
+      <button class="sub-tab active" onclick="switchOwnerTab('combos', this)">Combo Builder (FastFood & CCTV)</button>
+      <button class="sub-tab" onclick="switchOwnerTab('loyalty', this)">Regular Offers & BOGO</button>
+      <button class="sub-tab" onclick="switchOwnerTab('catalog', this)">Catalog & Orders</button>
+    </div>
+
+    <!-- OWNER TAB 1: COMBO BUILDER -->
+    <div id="owner-tab-combos">
+      <div class="grid-4" style="margin-bottom:18px;">
+        <div class="card">
+          <div class="muted">Total Active Combos</div>
+          <div class="kpi-val" id="kpi-combos">0</div>
+        </div>
+        <div class="card">
+          <div class="muted">FastFood Combos</div>
+          <div class="kpi-val" id="kpi-ff-combos">0</div>
+        </div>
+        <div class="card">
+          <div class="muted">CCTV Combos</div>
+          <div class="kpi-val" id="kpi-cctv-combos">0</div>
+        </div>
+        <div class="card">
+          <div class="muted">Avg Combo Savings</div>
+          <div class="kpi-val" id="kpi-savings">₹0</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Create Custom Combo Form -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Create Custom Combo (2–3+ Items)</div>
+              <div class="muted">Select FastFood or CCTV items, combine 2, 3, or more items, and set your combo price</div>
+            </div>
+            <span class="badge badge-combo">Owner Control</span>
+          </div>
+
+          <form onsubmit="createCustomCombo(event)">
+            <div class="form-row">
+              <div>
+                <label>Combo Category</label>
+                <select id="combo-category" onchange="renderComboSelectableItems()">
+                  <option value="FastFood">FastFood Combo</option>
+                  <option value="CCTV">CCTV Combo</option>
+                </select>
+              </div>
+              <div>
+                <label>Combo Name</label>
+                <input type="text" id="combo-name" placeholder="e.g. Family Burger + Fries + Coke Combo" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div>
+                <label>Combo Price (₹)</label>
+                <input type="number" id="combo-price" min="1" step="1" placeholder="e.g. 349" required />
+              </div>
+              <div>
+                <label>Status</label>
+                <select id="combo-active">
+                  <option value="true">Active (Visible to Customers)</option>
+                  <option value="false">Paused / Draft</option>
+                </select>
+              </div>
+            </div>
+
+            <label>Select Items to Combine (Pick 2, 3, or more)</label>
+            <div id="combo-selectable-items" class="item-list" style="margin-bottom:12px;"></div>
+
+            <div class="cart-box" style="margin-bottom:14px;">
+              <div class="summary-line">
+                <span>Selected Items Count:</span>
+                <strong id="combo-selected-count">0 items</strong>
+              </div>
+              <div class="summary-line">
+                <span>Individual Items Total:</span>
+                <strong id="combo-items-total">₹0</strong>
+              </div>
+              <div class="summary-line">
+                <span>Customer Savings at Entered Price:</span>
+                <strong id="combo-preview-savings" style="color:var(--accent);">₹0</strong>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;">+ Save & Publish Combo</button>
+          </form>
+        </div>
+
+        <!-- Add Single Item to FastFood or CCTV -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Add New Base Item (FastFood / CCTV)</div>
+              <div class="muted">Add more individual items anytime to use inside combos</div>
+            </div>
+          </div>
+          <form onsubmit="addBaseItem(event)" style="margin-bottom:18px;">
+            <div class="form-row">
+              <div>
+                <label>Department</label>
+                <select id="new-item-cat">
+                  <option value="FastFood">FastFood</option>
+                  <option value="CCTV">CCTV</option>
+                </select>
+              </div>
+              <div>
+                <label>Item Name</label>
+                <input type="text" id="new-item-name" placeholder="e.g. Crispy Chicken Wrap / 8CH NVR" required />
+              </div>
+              <div>
+                <label>Price (₹)</label>
+                <input type="number" id="new-item-price" min="1" step="1" placeholder="e.g. 160" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-success">+ Add Item to Catalog</button>
+          </form>
+
+          <div class="card-title" style="margin-bottom:8px;">All Published Combos</div>
+          <div id="owner-combos-list" class="item-list" style="max-height:260px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OWNER TAB 2: REGULAR CUSTOMER OFFERS & BOGO -->
+    <div id="owner-tab-loyalty" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Design Regular Customer Offer / Buy 1 Get 1 Free</div>
+              <div class="muted">Set order threshold (e.g. 5+ orders), choose % off, flat ₹ off, or BOGO, and toggle ON/OFF anytime</div>
+            </div>
+            <span class="badge badge-on">Owner Controlled</span>
+          </div>
+
+          <form onsubmit="createLoyaltyOffer(event)">
+            <div class="form-row">
+              <div>
+                <label>Offer Title</label>
+                <input type="text" id="offer-title" placeholder="e.g. 5+ Orders VIP BOGO / 20% Regular Perk" required />
+              </div>
+              <div>
+                <label>Offer Type</label>
+                <select id="offer-type" onchange="toggleOfferInputs()">
+                  <option value="BOGO">Buy 1 Get 1 Free (BOGO)</option>
+                  <option value="PERCENT">Percentage Discount (% Off)</option>
+                  <option value="FLAT">Flat Discount (₹ Off)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div>
+                <label>Minimum Orders Required (e.g. 5)</label>
+                <input type="number" id="offer-min-orders" min="1" value="5" required />
+              </div>
+              <div id="offer-value-wrap" class="hidden">
+                <label id="offer-value-label">Discount Value</label>
+                <input type="number" id="offer-value" min="1" value="15" />
+              </div>
+              <div id="offer-bogo-wrap">
+                <label>Free Item Rule</label>
+                <input type="text" id="offer-bogo-desc" value="Lowest-priced eligible item FREE (or matching item FREE)" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div>
+                <label>Applicable Category</label>
+                <select id="offer-category">
+                  <option value="ALL">All (FastFood + CCTV + Combos)</option>
+                  <option value="FastFood">FastFood Only</option>
+                  <option value="CCTV">CCTV Only</option>
+                </select>
+              </div>
+              <div>
+                <label>Specific Customer Phone (Optional)</label>
+                <input type="text" id="offer-target-phone" placeholder="Leave blank for all qualifying regulars" />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;">+ Save Regular Offer</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Active & Paused Regular Offers</div>
+              <div class="muted">Turn offers ON or OFF whenever you want</div>
+            </div>
+          </div>
+          <div id="owner-offers-list" class="item-list"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Regular Customers Order Tracker (5+ Orders Highlighted)</div>
+            <div class="muted">Adjust completed order counts or test regular customer perks directly</div>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer Name</th>
+                <th>Phone</th>
+                <th>Completed Orders</th>
+                <th>Tier Status</th>
+                <th>Quick Actions</th>
+              </tr>
+            </thead>
+            <tbody id="regular-customers-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- OWNER TAB 3: CATALOG & ORDERS -->
+    <div id="owner-tab-catalog" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">Base Catalog Items</div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Category</th><th>Item Name</th><th>Price</th><th>Action</th></tr>
+              </thead>
+              <tbody id="catalog-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">Recent Orders</div>
+          <div id="owner-orders-list" class="item-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CUSTOMER PANEL ================= -->
+  <section id="panel-customer" class="hidden">
+    <div class="grid-2">
+      <div>
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Customer Profile & Regular Status</div>
+              <div class="muted">Switch customer profile to test 5+ order loyalty & Buy 1 Get 1 Free eligibility</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label>Select Customer Account</label>
+              <select id="active-customer-select" onchange="renderCustomerView()"></select>
+            </div>
+            <div>
+              <label>Category Filter</label>
+              <select id="customer-cat-filter" onchange="renderCustomerView()">
+                <option value="ALL">All (Combos + FastFood + CCTV)</option>
+                <option value="FastFood">FastFood</option>
+                <option value="CCTV">CCTV</option>
+              </select>
+            </div>
+          </div>
+          <div id="customer-loyalty-banner" class="cart-box"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-title" style="margin-bottom:10px;">Owner Combos (FastFood & CCTV Bundles)</div>
+          <div id="customer-combos-list" class="grid-2"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">Individual Items (FastFood & CCTV)</div>
+          <div id="customer-items-list" class="grid-2"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="position:sticky; top:84px;">
+          <div class="card-title" style="margin-bottom:10px;">Your Cart & Automatic Regular Offers</div>
+          <div id="cart-items-list" class="item-list" style="max-height:240px; margin-bottom:12px;"></div>
+
+          <div class="cart-box">
+            <div class="summary-line"><span>Subtotal:</span><strong id="cart-subtotal">₹0</strong></div>
+            <div class="summary-line"><span>Regular Discount / BOGO Savings:</span><strong id="cart-discount" style="color:var(--accent);">-₹0</strong></div>
+            <div class="summary-line summary-total"><span>Payable Total:</span><span id="cart-total">₹0</span></div>
+            <div id="applied-offer-note" class="muted" style="margin-top:6px;"></div>
+          </div>
+
+          <button class="btn btn-success" style="width:100%; margin-top:12px;" onclick="placeCustomerOrder()">Place Order Now</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RIDER PANEL ================= -->
+  <section id="panel-rider" class="hidden">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Rider Duty & Live Dispatch</div>
+            <div class="muted">Toggle availability and update delivery statuses for FastFood & CCTV orders</div>
+          </div>
+          <button id="rider-duty-btn" class="btn btn-success btn-sm" onclick="toggleRiderDuty()">Status: Online</button>
+        </div>
+        <div id="rider-orders-list" class="item-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">Rider Earnings Summary</div>
+        <div class="kpi-val" id="rider-earnings">₹0</div>
+        <div class="muted">Earned from completed deliveries (₹45 base per delivery)</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const STORAGE_KEY = "omnipos_v8_6_state_v1";
+
+const defaultState = {
+  catalog: [
+    { id: "ff1", category: "FastFood", name: "Double Cheese Burger", price: 180 },
+    { id: "ff2", category: "FastFood", name: "Peri-Peri Crispy Fries", price: 110 },
+    { id: "ff3", category: "FastFood", name: "Chilled Cola (500ml)", price: 60 },
+    { id: "ff4", category: "FastFood", name: "Chicken Peri-Peri Wings (6 pcs)", price: 220 },
+    { id: "cc1", category: "CCTV", name: "4MP Dome IP Camera", price: 2400 },
+    { id: "cc2", category: "CCTV", name: "4CH PoE NVR Recorder", price: 4200 },
+    { id: "cc3", category: "CCTV", name: "1TB Surveillance HDD", price: 3600 },
+    { id: "cc4", category: "CCTV", name: "Cat6 Cable Roll (50m)", price: 1100 }
+  ],
+  combos: [
+    {
+      id: "cmb1",
+      category: "FastFood",
+      name: "Burger + Fries + Cola Feast Combo",
+      itemIds: ["ff1", "ff2", "ff3"],
+      comboPrice: 299,
+      active: true
+    },
+    {
+      id: "cmb2",
+      category: "CCTV",
+      name: "Home Security Starter Combo (Cam + NVR + HDD)",
+      itemIds: ["cc1", "cc2", "cc3"],
+      comboPrice: 8999,
+      active: true
+    }
+  ],
+  offers: [
+    {
+      id: "off1",
+      title: "5+ Orders Regular Buy 1 Get 1 Free",
+      type: "BOGO",
+      minOrders: 5,
+      value: 0,
+      bogoDesc: "Lowest-priced item in cart is FREE",
+      category: "ALL",
+      targetPhone: "",
+      active: true
+    },
+    {
+      id: "off2",
+      title: "Regular Loyalty 15% Off (5+ Orders)",
+      type: "PERCENT",
+      minOrders: 5,
+      value: 15,
+      bogoDesc: "",
+      category: "ALL",
+      targetPhone: "",
+      active: false
+    }
+  ],
+  customers: [
+    { id: "c1", name: "Arindam Sen", phone: "9830011223", completedOrders: 6 },
+    { id: "c2", name: "Priya Nair", phone: "9845022334", completedOrders: 2 },
+    { id: "c3", name: "Rohan Das", phone: "9874033445", completedOrders: 5 }
+  ],
+  cart: [],
+  orders: [
+    {
+      id: "ORD-1001",
+      customerName: "Arindam Sen",
+      customerPhone: "9830011223",
+      itemsSummary: "Burger + Fries + Cola Feast Combo x1",
+      total: 299,
+      status: "Out for Delivery"
+    }
+  ],
+  riderOnline: true
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(defaultState);
+    return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+  } catch {
+    return structuredClone(defaultState);
+  }
+}
+
+let state = loadState();
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+}
+
+function switchPanel(panelName, btnEl) {
+  document.querySelectorAll("section[id^='panel-']").forEach(sec => sec.classList.add("hidden"));
+  document.getElementById(`panel-${panelName}`).classList.remove("hidden");
+  document.querySelectorAll(".panel-btn").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+  renderAll();
+}
+
+function switchOwnerTab(tabName, btnEl) {
+  ["combos", "loyalty", "catalog"].forEach(t => {
+    document.getElementById(`owner-tab-${t}`).classList.add("hidden");
+  });
+  document.getElementById(`owner-tab-${tabName}`).classList.remove("hidden");
+  document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+  renderOwner();
+}
+
+function getItemById(id) {
+  return state.catalog.find(i => i.id === id);
+}
+
+function renderComboSelectableItems() {
+  const cat = document.getElementById("combo-category").value;
+  const container = document.getElementById("combo-selectable-items");
+  const filtered = state.catalog.filter(item => item.category === cat);
+  container.innerHTML = filtered.map(item => `
+    <div class="selectable-item">
+      <label>
+        <input type="checkbox" class="combo-item-cb" value="${item.id}" data-price="${item.price}" onchange="updateComboPreview()" />
+        <span>${item.name}</span>
+      </label>
+      <strong>₹${item.price}</strong>
+    </div>
+  `).join("");
+  updateComboPreview();
+}
+
+function updateComboPreview() {
+  const checked = [...document.querySelectorAll(".combo-item-cb:checked")];
+  const count = checked.length;
+  const itemsSum = checked.reduce((acc, el) => acc + Number(el.dataset.price || 0), 0);
+  const comboPrice = Number(document.getElementById("combo-price").value || 0);
+  const savings = comboPrice > 0 ? Math.max(0, itemsSum - comboPrice) : 0;
+
+  document.getElementById("combo-selected-count").textContent = `${count} item${count === 1 ? "" : "s"}`;
+  document.getElementById("combo-items-total").textContent = `₹${itemsSum}`;
+  document.getElementById("combo-preview-savings").textContent = `₹${savings}`;
+}
+
+document.addEventListener("input", (e) => {
+  if (e.target && e.target.id === "combo-price") updateComboPreview();
+});
+
+function createCustomCombo(e) {
+  e.preventDefault();
+  const category = document.getElementById("combo-category").value;
+  const name = document.getElementById("combo-name").value.trim();
+  const comboPrice = Number(document.getElementById("combo-price").value);
+  const active = document.getElementById("combo-active").value === "true";
+  const itemIds = [...document.querySelectorAll(".combo-item-cb:checked")].map(el => el.value);
+
+  if (itemIds.length < 2) {
+    showToast("Please select at least 2 items to form a combo!");
+    return;
+  }
+
+  state.combos.unshift({
+    id: "cmb_" + Date.now(),
+    category,
+    name,
+    itemIds,
+    comboPrice,
+    active
+  });
+  saveState();
+  e.target.reset();
+  renderComboSelectableItems();
+  renderAll();
+  showToast("New combo created and saved!");
+}
+
+function toggleComboStatus(comboId) {
+  const combo = state.combos.find(c => c.id === comboId);
+  if (!combo) return;
+  combo.active = !combo.active;
+  saveState();
+  renderAll();
+  showToast(`Combo ${combo.active ? "activated" : "paused"}`);
+}
+
+function deleteCombo(comboId) {
+  state.combos = state.combos.filter(c => c.id !== comboId);
+  saveState();
+  renderAll();
+  showToast("Combo removed");
+}
+
+function addBaseItem(e) {
+  e.preventDefault();
+  const category = document.getElementById("new-item-cat").value;
+  const name = document.getElementById("new-item-name").value.trim();
+  const price = Number(document.getElementById("new-item-price").value);
+  state.catalog.push({
+    id: "itm_" + Date.now(),
+    category,
+    name,
+    price
+  });
+  saveState();
+  e.target.reset();
+  renderComboSelectableItems();
+  renderAll();
+  showToast("Base item added to catalog!");
+}
+
+function deleteBaseItem(id) {
+  state.catalog = state.catalog.filter(i => i.id !== id);
+  saveState();
+  renderComboSelectableItems();
+  renderAll();
+  showToast("Item deleted");
+}
+
+function toggleOfferInputs() {
+  const type = document.getElementById("offer-type").value;
+  const valWrap = document.getElementById("offer-value-wrap");
+  const valLabel = document.getElementById("offer-value-label");
+  const bogoWrap = document.getElementById("offer-bogo-wrap");
+
+  if (type === "BOGO") {
+    valWrap.classList.add("hidden");
+    bogoWrap.classList.remove("hidden");
+  } else {
+    valWrap.classList.remove("hidden");
+    bogoWrap.classList.add("hidden");
+    valLabel.textContent = type === "PERCENT" ? "Discount Percentage (%)" : "Flat Discount Amount (₹)";
+  }
+}
+
+function createLoyaltyOffer(e) {
+  e.preventDefault();
+  const title = document.getElementById("offer-title").value.trim();
+  const type = document.getElementById("offer-type").value;
+  const minOrders = Number(document.getElementById("offer-min-orders").value);
+  const value = Number(document.getElementById("offer-value").value || 0);
+  const bogoDesc = document.getElementById("offer-bogo-desc").value.trim();
+  const category = document.getElementById("offer-category").value;
+  const targetPhone = document.getElementById("offer-target-phone").value.trim();
+
+  state.offers.unshift({
+    id: "off_" + Date.now(),
+    title,
+    type,
+    minOrders,
+    value,
+    bogoDesc,
+    category,
+    targetPhone,
+    active: true
+  });
+  saveState();
+  e.target.reset();
+  toggleOfferInputs();
+  renderAll();
+  showToast("Regular customer offer saved!");
+}
+
+function toggleOfferActive(offerId) {
+  const offer = state.offers.find(o => o.id === offerId);
+  if (!offer) return;
+  offer.active = !offer.active;
+  saveState();
+  renderAll();
+  showToast(`Offer turned ${offer.active ? "ON" : "OFF"}`);
+}
+
+function deleteOffer(offerId) {
+  state.offers = state.offers.filter(o => o.id !== offerId);
+  saveState();
+  renderAll();
+  showToast("Offer deleted");
+}
+
+function adjustCustomerOrders(custId, delta) {
+  const cust = state.customers.find(c => c.id === custId);
+  if (!cust) return;
+  cust.completedOrders = Math.max(0, cust.completedOrders + delta);
+  saveState();
+  renderAll();
+}
+
+function grantInstantFiveOrders(custId) {
+  const cust = state.customers.find(c => c.id === custId);
+  if (!cust) return;
+  cust.completedOrders = Math.max(cust.completedOrders, 5);
+  saveState();
+  renderAll();
+  showToast(`${cust.name} now has ${cust.completedOrders} completed orders (Regular Tier)`);
+}
+
+function renderOwner() {
+  const totalCombos = state.combos.length;
+  const ffCombos = state.combos.filter(c => c.category === "FastFood").length;
+  const cctvCombos = state.combos.filter(c => c.category === "CCTV").length;
+  let totalSavings = 0;
+  state.combos.forEach(c => {
+    const rawSum = c.itemIds.reduce((s, id) => s + (getItemById(id)?.price || 0), 0);
+    totalSavings += Math.max(0, rawSum - c.comboPrice);
+  });
+  const avgSavings = totalCombos ? Math.round(totalSavings / totalCombos) : 0;
+
+  document.getElementById("kpi-combos").textContent = totalCombos;
+  document.getElementById("kpi-ff-combos").textContent = ffCombos;
+  document.getElementById("kpi-cctv-combos").textContent = cctvCombos;
+  document.getElementById("kpi-savings").textContent = `₹${avgSavings}`;
+
+  const combosList = document.getElementById("owner-combos-list");
+  combosList.innerHTML = state.combos.map(c => {
+    const rawSum = c.itemIds.reduce((s, id) => s + (getItemById(id)?.price || 0), 0);
+    const pills = c.itemIds.map(id => `<span class="combo-pill">${getItemById(id)?.name || "Item"}</span>`).join("");
+    return `
+      <div class="selectable-item" style="flex-direction:column; align-items:stretch;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <span class="badge ${c.category === "FastFood" ? "badge-fastfood" : "badge-cctv"}">${c.category}</span>
+            <span class="badge ${c.active ? "badge-on" : "badge-off"}">${c.active ? "Active" : "Paused"}</span>
+            <strong style="margin-left:6px;">${c.name}</strong>
+          </div>
+          <strong>₹${c.comboPrice} <span class="muted" style="text-decoration:line-through;">₹${rawSum}</span></strong>
+        </div>
+        <div class="combo-pills">${pills}</div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button class="btn btn-ghost btn-sm" onclick="toggleComboStatus('${c.id}')">${c.active ? "Pause" : "Activate"}</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteCombo('${c.id}')">Delete</button>
+        </div>
+      </div>
+    `;
+  }).join("") || `<div class="muted">No combos created yet.</div>`;
+
+  const offersList = document.getElementById("owner-offers-list");
+  offersList.innerHTML = state.offers.map(o => {
+    const ruleLabel = o.type === "BOGO"
+      ? `Buy 1 Get 1 Free (${o.bogoDesc || "Free item"})`
+      : o.type === "PERCENT"
+        ? `${o.value}% Discount`
+        : `₹${o.value} Flat Off`;
+    return `
+      <div class="selectable-item" style="flex-direction:column; align-items:stretch;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <strong>${o.title}</strong>
+            <span class="badge ${o.active ? "badge-on" : "badge-off"}">${o.active ? "ON" : "OFF"}</span>
+          </div>
+          <span class="badge badge-combo">${o.minOrders}+ Orders</span>
+        </div>
+        <div class="muted" style="margin:6px 0;">
+          Rule: <strong>${ruleLabel}</strong> • Scope: <strong>${o.category}</strong>
+          ${o.targetPhone ? ` • Phone: <strong>${o.targetPhone}</strong>` : " • All Qualifying Regulars"}
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button class="btn ${o.active ? "btn-warn" : "btn-success"} btn-sm" onclick="toggleOfferActive('${o.id}')">
+            ${o.active ? "Turn OFF" : "Turn ON"}
+          </button>
+          <button class="btn btn-danger btn-sm" onclick="deleteOffer('${o.id}')">Delete</button>
+        </div>
+      </div>
+    `;
+  }).join("") || `<div class="muted">No regular offers created yet.</div>`;
+
+  const custTbody = document.getElementById("regular-customers-tbody");
+  custTbody.innerHTML = state.customers.map(c => {
+    const isRegular = c.completedOrders >= 5;
+    return `
+      <tr>
+        <td><strong>${c.name}</strong></td>
+        <td>${c.phone}</td>
+        <td><strong>${c.completedOrders}</strong> orders</td>
+        <td>
+          <span class="badge ${isRegular ? "badge-on" : "badge-off"}">
+            ${isRegular ? "Regular VIP (5+)" : "Below 5 Orders"}
+          </span>
+        </td>
+        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="adjustCustomerOrders('${c.id}', -1)">-1</button>
+          <button class="btn btn-ghost btn-sm" onclick="adjustCustomerOrders('${c.id}', 1)">+1</button>
+          <button class="btn btn-primary btn-sm" onclick="grantInstantFiveOrders('${c.id}')">Set 5+ Orders</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  const catTbody = document.getElementById("catalog-tbody");
+  catTbody.innerHTML = state.catalog.map(i => `
+    <tr>
+      <td><span class="badge ${i.category === "FastFood" ? "badge-fastfood" : "badge-cctv"}">${i.category}</span></td>
+      <td>${i.name}</td>
+      <td>₹${i.price}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteBaseItem('${i.id}')">Remove</button></td>
+    </tr>
+  `).join("");
+
+  const ordersList = document.getElementById("owner-orders-list");
+  ordersList.innerHTML = state.orders.map(o => `
+    <div class="selectable-item">
+      <div>
+        <strong>${o.id}</strong> — ${o.customerName} (${o.status})<br/>
+        <span class="muted">${o.itemsSummary}</span>
+      </div>
+      <strong>₹${o.total}</strong>
+    </div>
+  `).join("");
+}
+
+function getActiveCustomer() {
+  const sel = document.getElementById("active-customer-select");
+  return state.customers.find(c => c.id === sel.value) || state.customers[0];
+}
+
+function getMatchingOfferForCustomer(customer) {
+  const activeOffers = state.offers.filter(o => o.active);
+  for (const off of activeOffers) {
+    const phoneMatch = !off.targetPhone || off.targetPhone.trim() === customer.phone.trim();
+    const orderMatch = customer.completedOrders >= off.minOrders;
+    if (phoneMatch && orderMatch) return off;
+  }
+  return null;
+}
+
+function addToCart(entry) {
+  const existing = state.cart.find(c => c.key === entry.key);
+  if (existing) existing.qty += 1;
+  else state.cart.push({ ...entry, qty: 1 });
+  saveState();
+  renderCustomerCart();
+  showToast(`Added "${entry.name}" to cart`);
+}
+
+function changeCartQty(key, delta) {
+  const item = state.cart.find(c => c.key === key);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) state.cart = state.cart.filter(c => c.key !== key);
+  saveState();
+  renderCustomerCart();
+}
+
+function computeCartTotals(customer) {
+  const subtotal = state.cart.reduce((s, item) => s + item.price * item.qty, 0);
+  const offer = getMatchingOfferForCustomer(customer);
+  let discount = 0;
+  let note = "No active regular offer unlocked yet.";
+
+  if (offer && state.cart.length > 0) {
+    const eligibleEntries = state.cart.filter(
+      it => offer.category === "ALL" || it.category === offer.category
+    );
+    const eligibleSubtotal = eligibleEntries.reduce((s, it) => s + it.price * it.qty, 0);
+
+    if (eligibleEntries.length > 0) {
+      if (offer.type === "BOGO") {
+        const expandedPrices = [];
+        eligibleEntries.forEach(it => {
+          for (let i = 0; i < it.qty; i++) expandedPrices.push(it.price);
+        });
+        const freeCount = Math.floor(expandedPrices.length / 2);
+        expandedPrices.sort((a, b) => a - b);
+        for (let i = 0; i < freeCount; i++) discount += expandedPrices[i];
+        note = `Applied: ${offer.title} (${freeCount} free item${freeCount === 1 ? "" : "s"} applied)`;
+      } else if (offer.type === "PERCENT") {
+        discount = Math.round((eligibleSubtotal * offer.value) / 100);
+        note = `Applied: ${offer.title} (${offer.value}% off)`;
+      } else if (offer.type === "FLAT") {
+        discount = Math.min(eligibleSubtotal, offer.value);
+        note = `Applied: ${offer.title} (₹${discount} flat off)`;
+      }
+    } else {
+      note = `Offer "${offer.title}" applies to ${offer.category} items.`;
+    }
+  } else if (offer) {
+    note = `Eligible for "${offer.title}" (${customer.completedOrders} orders completed). Add items to apply!`;
+  }
+
+  return {
+    subtotal,
+    discount,
+    total: Math.max(0, subtotal - discount),
+    note
+  };
+}
+
+function renderCustomerCart() {
+  const customer = getActiveCustomer();
+  const cartEl = document.getElementById("cart-items-list");
+  cartEl.innerHTML = state.cart.map(it => `
+    <div class="selectable-item">
+      <div>
+        <span class="badge ${it.isCombo ? "badge-combo" : (it.category === "FastFood" ? "badge-fastfood" : "badge-cctv")}">
+          ${it.isCombo ? "Combo" : it.category}
+        </span>
+        <strong>${it.name}</strong><br/>
+        <span class="muted">₹${it.price} × ${it.qty} = ₹${it.price * it.qty}</span>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="btn btn-ghost btn-sm" onclick="changeCartQty('${it.key}', -1)">-</button>
+        <strong>${it.qty}</strong>
+        <button class="btn btn-ghost btn-sm" onclick="changeCartQty('${it.key}', 1)">+</button>
+      </div>
+    </div>
+  `).join("") || `<div class="muted">Your cart is empty. Add a combo or single item!</div>`;
+
+  const totals = computeCartTotals(customer);
+  document.getElementById("cart-subtotal").textContent = `₹${totals.subtotal}`;
+  document.getElementById("cart-discount").textContent = `-₹${totals.discount}`;
+  document.getElementById("cart-total").textContent = `₹${totals.total}`;
+  document.getElementById("applied-offer-note").textContent = totals.note;
+}
+
+function placeCustomerOrder() {
+  if (state.cart.length === 0) {
+    showToast("Cart is empty!");
+    return;
+  }
+  const customer = getActiveCustomer();
+  const totals = computeCartTotals(customer);
+  const itemsSummary = state.cart.map(i => `${i.name} x${i.qty}`).join(", ");
+
+  state.orders.unshift({
+    id: "ORD-" + Math.floor(1000 + Math.random() * 9000),
+    customerName: customer.name,
+    customerPhone: customer.phone,
+    itemsSummary,
+    total: totals.total,
+    status: "Assigned to Rider"
+  });
+  customer.completedOrders += 1;
+  state.cart = [];
+  saveState();
+  renderAll();
+  showToast(`Order placed! ${customer.name} now has ${customer.completedOrders} orders.`);
+}
+
+function renderCustomerView() {
+  const sel = document.getElementById("active-customer-select");
+  const currentId = sel.value || state.customers[0]?.id;
+  sel.innerHTML = state.customers.map(c => `
+    <option value="${c.id}" ${c.id === currentId ? "selected" : ""}>
+      ${c.name} (${c.completedOrders} orders)
+    </option>
+  `).join("");
+
+  const customer = getActiveCustomer();
+  const catFilter = document.getElementById("customer-cat-filter").value;
+  const offer = getMatchingOfferForCustomer(customer);
+
+  document.getElementById("customer-loyalty-banner").innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div>
+        <strong>${customer.name}</strong> • Completed Orders: <strong>${customer.completedOrders}</strong>
+      </div>
+      <span class="badge ${customer.completedOrders >= 5 ? "badge-on" : "badge-off"}">
+        ${customer.completedOrders >= 5 ? "Regular 5+ Tier Unlocked" : `${Math.max(0, 5 - customer.completedOrders)} more orders for 5-order tier`}
+      </span>
+    </div>
+    <div class="muted" style="margin-top:6px;">
+      ${offer ? `Active Offer For You: <strong>${offer.title}</strong>` : "No active regular offer matching your current order count."}
+    </div>
+  `;
+
+  const visibleCombos = state.combos.filter(c => c.active && (catFilter === "ALL" || c.category === catFilter));
+  document.getElementById("customer-combos-list").innerHTML = visibleCombos.map(c => {
+    const rawSum = c.itemIds.reduce((s, id) => s + (getItemById(id)?.price || 0), 0);
+    const names = c.itemIds.map(id => getItemById(id)?.name).filter(Boolean).join(" + ");
+    return `
+      <div class="card" style="padding:14px;">
+        <span class="badge ${c.category === "FastFood" ? "badge-fastfood" : "badge-cctv"}">${c.category}</span>
+        <span class="badge badge-combo">Combo (${c.itemIds.length} items)</span>
+        <div class="card-title" style="margin-top:6px;">${c.name}</div>
+        <div class="muted" style="margin:4px 0 10px;">Includes: ${names}</div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong>₹${c.comboPrice}</strong>
+            <span class="muted" style="text-decoration:line-through; margin-left:4px;">₹${rawSum}</span>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick='addToCart(${JSON.stringify({
+            key: "combo_" + c.id,
+            name: c.name,
+            price: c.comboPrice,
+            category: c.category,
+            isCombo: true
+          })})'>+ Add Combo</button>
+        </div>
+      </div>
+    `;
+  }).join("") || `<div class="muted">No active combos in this filter.</div>`;
+
+  const visibleItems = state.catalog.filter(i => catFilter === "ALL" || i.category === catFilter);
+  document.getElementById("customer-items-list").innerHTML = visibleItems.map(i => `
+    <div class="selectable-item">
+      <div>
+        <span class="badge ${i.category === "FastFood" ? "badge-fastfood" : "badge-cctv"}">${i.category}</span>
+        <div><strong>${i.name}</strong></div>
+        <div class="muted">₹${i.price}</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick='addToCart(${JSON.stringify({
+        key: "item_" + i.id,
+        name: i.name,
+        price: i.price,
+        category: i.category,
+        isCombo: false
+      })})'>+ Add</button>
+    </div>
+  `).join("");
+
+  renderCustomerCart();
+}
+
+function toggleRiderDuty() {
+  state.riderOnline = !state.riderOnline;
+  saveState();
+  renderRider();
+}
+
+function advanceOrderStatus(orderId) {
+  const order = state.orders.find(o => o.id === orderId);
+  if (!order) return;
+  if (order.status === "Assigned to Rider") order.status = "Picked Up";
+  else if (order.status === "Picked Up") order.status = "Out for Delivery";
+  else order.status = "Delivered";
+  saveState();
+  renderRider();
+  showToast(`${order.id} status: ${order.status}`);
+}
+
+function renderRider() {
+  const btn = document.getElementById("rider-duty-btn");
+  btn.textContent = `Status: ${state.riderOnline ? "Online" : "Offline"}`;
+  btn.className = `btn ${state.riderOnline ? "btn-success" : "btn-danger"} btn-sm`;
+
+  const deliveredCount = state.orders.filter(o => o.status === "Delivered").length;
+  document.getElementById("rider-earnings").textContent = `₹${deliveredCount * 45}`;
+
+  const list = document.getElementById("rider-orders-list");
+  list.innerHTML = state.orders.map(o => `
+    <div class="selectable-item">
+      <div>
+        <strong>${o.id}</strong> — <span class="badge badge-on">${o.status}</span><br/>
+        <span>${o.customerName} (${o.customerPhone})</span><br/>
+        <span class="muted">${o.itemsSummary} — Total ₹${o.total}</span>
+      </div>
+      ${o.status !== "Delivered"
+        ? `<button class="btn btn-primary btn-sm" onclick="advanceOrderStatus('${o.id}')">Next Step</button>`
+        : `<span class="badge badge-on">Completed</span>`}
+    </div>
+  `).join("");
+}
+
+function renderAll() {
+  renderOwner();
+  renderCustomerView();
+  renderRider();
+}
+
+renderComboSelectableItems();
+toggleOfferInputs();
+renderAll();
+</script>
+</body>
+</html>
